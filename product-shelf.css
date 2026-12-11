@@ -1,0 +1,18 @@
+.product-shelf { min-width:0; color:#070707; font-family:Manrope,Arial,sans-serif; font-weight:300; font-synthesis:none; -webkit-font-smoothing:antialiased; }
+.product-shelf__heading { margin:0 0 20px; font-size:16px; line-height:24px; font-weight:400; letter-spacing:-.2px; }
+.product-shelf__grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 10px; align-items:stretch; }
+.shelf-card { display:flex; flex-direction:column; min-width:0; }
+.shelf-card__media { position:relative; min-width:0; margin-bottom:12px; }
+.shelf-card__photo { display:block; width:100%; height:auto; aspect-ratio:3 / 4; border-radius:4px; object-fit:cover; background:#f8f7f4; }
+.product-shelf .shelf-card__name { margin:3px 0 4px; color:#070707; font-size:11px; font-weight:400; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.product-shelf .shelf-card__condition { margin:0; color:#858585; font-size:10px; font-weight:300; line-height:16px; }
+.product-shelf .shelf-card__price { margin:0; color:#070707; font-size:11px; line-height:16px; font-weight:300; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.shelf-card__add { position:absolute; right:0; bottom:0; display:grid; place-items:center; width:44px; height:44px; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:#070707; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.shelf-card__add > span { display:grid; place-items:center; width:24px; height:24px; border-radius:5px; background:rgb(255 255 255 / 85%); }
+.shelf-card__add svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
+.shelf-card__add:active { opacity:.5; }
+.shelf-card__add:focus-visible { outline:1px solid #070707; outline-offset:-4px; border-radius:6px; }
+.embedded-product-shelf.recent { display:block; padding:32px 16px 128px; margin:0; background:white; min-height:0; }
+@media(min-width:721px) { .product-shelf__grid { gap:32px 16px; } }
+@media(prefers-reduced-motion:reduce) { .shelf-card__add > span { display:grid; place-items:center; width:24px; height:24px; border-radius:5px; background:rgb(255 255 255 / 85%); }
+.shelf-card__add svg { transform:none!important; } }

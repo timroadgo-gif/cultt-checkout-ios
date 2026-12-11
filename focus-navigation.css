@@ -1,0 +1,12 @@
+html:root:not([data-focus-mode="keyboard"]) :is(button, a, summary, [tabindex]):focus-visible,
+html:root:not([data-focus-mode="keyboard"]) .ds-icon-button:focus-visible .ds-icon-button__surface {
+  outline:none;
+}
+html:root[data-focus-mode="keyboard"] :is(button, a, summary, [tabindex]):focus-visible,
+html:root[data-focus-mode="keyboard"] .ds-icon-button:focus-visible .ds-icon-button__surface {
+  outline:1px solid #070707;
+  outline-offset:3px;
+}
+@media (forced-colors:active) {
+  html:root[data-focus-mode="keyboard"] :is(button, a, summary, [tabindex]):focus-visible { outline-color:Highlight; }
+}

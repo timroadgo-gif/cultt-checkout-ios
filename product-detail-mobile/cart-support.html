@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../focus-navigation.css" />
+<link rel="stylesheet" href="./design-system/tokens/tokens.css" />
+<link rel="stylesheet" href="./design-system/css/corners.css" />
+<link rel="stylesheet" href="./design-system/css/glass.css" />
+<link rel="stylesheet" href="./design-system/icons/icon.css" />
+<link rel="stylesheet" href="./design-system/components/icon-button/icon-button.css" />
+<link rel="stylesheet" href="./design-system/components/icon-button-group/icon-button-group.css" />
+<link rel="stylesheet" href="./design-system/components/button/button.css" />
+<link rel="stylesheet" href="./popup-css/tokens.css" />
+<link rel="stylesheet" href="./design-system/css/typography.css" />
+<link rel="stylesheet" href="./design-system/css/backdrop.css" />
+<link rel="stylesheet" href="./design-system/components/alert/alert.css" />
+<link rel="stylesheet" href="./design-system/components/drag-indicator/drag-indicator.css" />
+<link rel="stylesheet" href="./design-system/components/field/field.css" />
+<link rel="stylesheet" href="./design-system/components/gallery-pager/gallery-pager.css" />
+<link rel="stylesheet" href="./popup-css/popup.css" />
+<link rel="stylesheet" href="./popup-css/sheet.css" />
+<link rel="stylesheet" href="./product-snippet/tokens/snippet.tokens.css" />
+<link rel="stylesheet" href="./product-snippet/src/snippet.css" />
+<link rel="stylesheet" href="./styles.css?v=30" />
+<style>:root,html,body{background:transparent!important}.support-fab{visibility:hidden}.support-popup-layer{width:100%;max-width:none}.support-popup-layer .popup__panel{max-width:520px;margin-inline:auto}</style></head>
+<body><div id="support-screen"></div><div id="toast" role="status" class="toast"></div>
+<script type="module">
+import { initSupport } from './support.js';
+import { createPagePopups } from './popups.js';
+const screen = document.querySelector('#support-screen');
+const original = createPagePopups(screen);
+const popups = {open(variant, trigger) {
+  original.open({...variant, onClose() { variant.onClose?.(); parent.postMessage({type:'cart-support-close'}, location.origin); }}, trigger);
+}};
+initSupport({screen,popups,notify(message){const toast=document.querySelector('#toast');toast.textContent=message;toast.classList.add('is-visible');}});
+screen.querySelector('button').click();
+</script></body></html>

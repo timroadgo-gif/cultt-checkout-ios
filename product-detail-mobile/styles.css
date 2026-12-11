@@ -1,0 +1,440 @@
+@font-face{font-family:Manrope;src:url('./assets/manrope-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url('./assets/manrope-500.ttf') format('truetype');font-weight:500;font-display:swap}
+/* Price weight 350 (between light and regular) (UI Kit variable Manrope, latin subset: digits, spaces, ₽; OFL — assets/licenses/manrope-OFL.txt) */
+@font-face{font-family:Manrope;src:url('./assets/manrope-latin-wght.woff2') format('woff2');font-weight:350;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{font-family:Manrope,Arial,sans-serif;color:#070707;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;--ink:#070707;--muted:#828282;--quiet:#f8f8f8;--green:#285141;--line:#d8d8d8;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#fff;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink)}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.product-page{width:100%;max-width:520px;margin:0 auto;background:#fff;overflow:clip}
+/* Scroll-driven overlap: the gallery is pinned (sticky, native scrolling, no JS), the white information surface is the
+   next layer and slides over it with the finger; scrolling up reveals the photo again. No shadow, radius or transform. */
+.gallery{position:sticky;top:0;z-index:0;aspect-ratio:3/4;background:#f6f5f3;overflow:clip}
+/* Gallery motion (2026-11-12): native horizontal scrolling + mandatory scroll snapping — photos follow the finger, the
+   browser's momentum settles on a photo, scroll-snap-stop:always = one photo per swipe. Loop clones and the invisible
+   wrap-around live in app.js. Vertical page scrolling stays native (horizontal-only scroller). */
+.gallery__track{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gallery__track::-webkit-scrollbar{display:none}
+.gallery.is-single .gallery__track{overflow-x:hidden}
+.gallery.is-mouse-dragging .gallery__track{scroll-snap-type:none;cursor:grabbing}
+.gallery__rail{width:100%;height:100%;display:flex}
+.gallery__slide{position:relative;flex:0 0 100%;height:100%;margin:0;overflow:clip;background:#f6f5f3;scroll-snap-align:start;scroll-snap-stop:always}
+.gallery__slide img.is-broken{visibility:hidden}
+.gallery__slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;user-select:none;-webkit-user-drag:none}
+/* Nav controls: GlassIconButton 44 from the UI Kit (live Liquid Glass); the bar only positions them */
+.gallery__topbar{--nav-inset:clamp(12px,4vw,16px);position:fixed;z-index:40;top:0;left:50%;width:100%;max-width:520px;padding:max(calc(env(safe-area-inset-top,0px) + 8px),16px) var(--nav-inset) 12px;transform:translateX(-50%);pointer-events:none;background:transparent;border-bottom:1px solid transparent;transition:background-color 220ms ease,border-color 220ms ease}
+.gallery__topbar-actions{position:relative;display:flex;justify-content:space-between;align-items:center}
+/* Compact title (Louis Vuitton-style): centred on the whole bar, not between the asymmetric controls — its width
+   reserves the wider control (Share|Cart, 88) plus 12 on both sides, so it never reaches either group. Opacity, a 5 px
+   rise and a 2 px blur are driven by --title-p (0…1) from the real title's position (app.js); no time-based animation. */
+.gallery__topbar-title{--title-p:0;position:absolute;inset:0;width:fit-content;max-width:calc(100% - 2 * (88px + var(--space-3)));height:var(--text-body-line-height);margin:auto;overflow:hidden;color:var(--ink);font-size:var(--text-body-size);font-weight:400;line-height:var(--text-body-line-height);white-space:nowrap;text-overflow:ellipsis;pointer-events:none;opacity:var(--title-p);transform:translate3d(0,calc((1 - var(--title-p)) * 5px),0);filter:blur(calc((1 - var(--title-p)) * 2px))}
+@media (prefers-reduced-motion:reduce){.gallery__topbar-title{transform:none;filter:none}}
+.gallery__topbar-group{display:flex;gap:var(--space-2)}
+.gallery__topbar .ds-icon-button,.gallery__topbar .ds-icon-button-group{pointer-events:auto}
+.gallery__topbar.is-scrolled{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);border-bottom-color:rgba(7,7,7,.09)}
+@media (display-mode:standalone) and (max-width:520px){.gallery__topbar{padding-top:max(calc(env(safe-area-inset-top,0px) + 22px),16px)}}
+/* Photo counter (Gucci reference): a small quiet pill in the bottom-right corner — translucent
+   neutral grey, white 11/14 medium with tabular figures so «1 / 6» never changes width. Not interactive, not glass. */
+/* Counter (2026-11-10 refinement): white 72 % pill + ink figures instead of white on 32 % black — on the light photo
+   backdrop the old pill read as a grey blob with ~2.3:1 contrast; now ~19:1 on light and ~13:1 on dark leather, and
+   the pill melts into the photo so only the quiet figures remain. Geometry unchanged. */
+.gallery__counter{position:absolute;right:var(--space-3);bottom:calc(var(--space-3) + 2px);z-index:2;display:inline-flex;align-items:center;height:20px;padding:0 var(--space-2);border-radius:10px;background:rgba(255,255,255,.72);color:var(--ink);font-size:11px;font-weight:500;line-height:14px;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+/* Pagination (2026-11-12, user's reference): one short flat line per unique photo, bottom-left on the content inset,
+   vertically centred on the counter pill. Active = ink and slightly longer, inactive = light grey; follows the scroll. */
+.gallery__pager{position:absolute;left:clamp(16px,4vw,24px);bottom:calc(var(--space-3) + 11px);z-index:2}
+/* Segments, sizes, colours and motion: UI Kit GalleryPager (design-system/components/gallery-pager, tokens gallery-pager.*). */
+/* Section rhythm (luxury PDPs measured on mobile: Gucci ≈40, Dior ≈52 between groups): 48 between sections, ≤24 inside one,
+   so each block reads as a unit. */
+.product-content{position:relative;z-index:1;background:#fff;padding:calc(var(--space-4) + var(--space-1)) clamp(16px,4vw,24px) 136px;display:flex;flex-direction:column;gap:var(--space-7)}
+/* Top block, proportioned on the Louis Vuitton mobile PDP: photo → name 20, article on the name's line at the right edge (as LV / Gucci), name → price 4 (≈16 baseline-to-cap, as LV), price → Split 8;
+   the price is quieter than the name (16 vs 20), as there. */
+.intro-block{display:flex;flex-direction:column;gap:var(--space-1);margin-bottom:0}
+.product-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-4);align-items:baseline}
+.sku-line{display:flex;align-items:center;gap:6px;color:#767676;font-family:Manrope,Arial,sans-serif;font-size:var(--text-caption-size);line-height:var(--text-caption-line-height);letter-spacing:.02em}
+/* Article = one copy button (number + icon). No visible chrome; 44 px tall hit area via ::after without changing layout. */
+.sku-copy{position:relative;margin:0;padding:0;border:0;background:none;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sku-copy::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%)}
+.sku-copy:not(.is-copied):active .sku-copy__layer--idle{opacity:.6}
+.sku-copy:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+/* Approved `copy` and `check` icons stacked in one fixed slot: crossfade + 0.95→1 scale, no layout shift. */
+/* Article copy (2026-11-10 refinement): one component, two stacked layers in one grid cell — «P31838651 + copy» and
+   «Скопировано + check»; text and icon of a layer always move together. One shared timeline: both layers start on the
+   same frame; the leaving layer fades in 150 ms, the arriving one in 220 ms, so the two never read as doubled text;
+   both travel 3 px (leave upward, arrive from below) over 220 ms, ease-out cubic-bezier(.2,.8,.2,1). The same values
+   run in reverse on return. Confirmation holds 1.8 s (app.js). The button keeps the width of the wider layer,
+   right-aligned, so nothing around it shifts. Reduced motion: opacity only. */
+.sku-copy{display:grid;justify-items:end;align-items:center;gap:0}
+.sku-copy__layer{grid-area:1 / 1;display:flex;align-items:center;gap:6px;transition:opacity 150ms cubic-bezier(.2,.8,.2,1),transform 220ms cubic-bezier(.2,.8,.2,1)}
+.sku-copy__layer--idle,.sku-copy.is-copied .sku-copy__layer--done{transition-duration:220ms,220ms} /* the arriving layer */
+.sku-copy.is-copied .sku-copy__layer--idle{transition-duration:150ms,220ms} /* the leaving layer */
+.sku-copy__layer--done{opacity:0;transform:translate3d(0,3px,0)}
+.sku-copy.is-copied .sku-copy__layer--idle{opacity:0;transform:translate3d(0,-3px,0)}
+.sku-copy.is-copied .sku-copy__layer--done{opacity:1;transform:none}
+.sku-copy__icon{flex:none;display:grid;place-items:center;width:var(--icon-presentation-compact-viewport);height:var(--icon-presentation-compact-viewport)}
+@media (prefers-reduced-motion:reduce){.sku-copy__layer{transition:opacity 120ms linear;transform:none!important}}
+h1{margin:0;font-size:20px;font-weight:400;line-height:26px}
+.product-heading h1{grid-column:1 / -1;grid-row:2}
+.product-heading .sku-copy{grid-column:2;grid-row:1;margin-bottom:var(--space-2)}
+/* Category: link to the catalogue above the name (breadcrumb position), caption 12/16 in the article grey; 8 px to the
+   name; the 44 px tap zone comes from ::after, so the visible spacing stays as drawn. */
+.product-category{position:relative;grid-column:1;grid-row:1;justify-self:start;margin:0 0 var(--space-2);color:#767676;font-size:var(--text-caption-size);font-weight:400;line-height:var(--text-caption-line-height);letter-spacing:.01em;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.product-category::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%)}
+.product-category:active{opacity:.6}
+.price-block{display:flex;flex-direction:column;gap:var(--space-2)}
+.price{margin:0;font-family:Manrope,-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:24px;font-weight:350;letter-spacing:.005em}
+/* Product state (navigation.js PRODUCT_STATES → html[data-availability], html[data-price]): sold = no Split / delivery;
+   price at-sale = caption under the price; price hidden (sold over 3 months ago) = no price, «Нет в наличии» in its place. */
+.price-caption{display:none;margin:-2px 0 0;color:#767676;font-size:var(--text-caption-size);font-weight:400;line-height:var(--text-caption-line-height)}
+html[data-price="at-sale"] .price-caption{display:block}
+.stock-status{display:none;margin:0;color:#767676;font-size:var(--text-body-size);font-weight:400;line-height:var(--text-body-line-height)}
+html[data-price="hidden"] .price{display:none}
+html[data-price="hidden"] .stock-status{display:block}
+html[data-availability="sold"] .split-row,html[data-availability="sold"] .split-only,html[data-availability="sold"] .delivery-card{display:none}
+.split-row{min-height:16px;display:flex;align-items:center;gap:5px;margin-top:var(--space-1);white-space:nowrap} /* price → Split 12 (8 gap + 4): name + price read as one group, Split + cost per wear as the quieter one below (2026-11-10) */
+.split-badge{flex:0 0 60px;width:60px;height:12.6px;display:block}
+.split-badge img{display:block;width:60px;height:12.6px}
+.split-copy{color:#555;font-family:Manrope,Arial,sans-serif;font-size:var(--text-caption-size);line-height:var(--text-caption-line-height)}
+.info-button{flex:0 0 auto;display:grid;place-items:center;width:16px;height:16px;border:0;background:transparent;padding:0}
+.info-button{--icon-px:16px;color:var(--ink)}
+[data-icon]{display:grid;place-items:center}
+/* Delivery is part of the product narrative, not a separate surface. Services follow Gucci's mobile PDP pattern:
+   small icon inline with the title, description below at the full content width. Inside: title (body 14, regular — hierarchy by size, not weight) → text 8, city / services / link 24 apart. */
+.delivery-card{display:flex;flex-direction:column}
+.city-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#555;font-size:13px;line-height:19px}
+.city-link{border:0;background:transparent;padding:0;color:var(--ink);font-size:inherit;font-family:Manrope,Arial,sans-serif;font-weight:500;line-height:inherit;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(7,7,7,.35);text-underline-offset:3px}
+.delivery-options{display:flex;flex-direction:column;gap:var(--space-5);padding-top:var(--space-5)}
+.delivery-option{display:flex;flex-direction:column;gap:var(--space-2)}
+.delivery-option__title{display:flex;align-items:center;gap:var(--space-2);margin:0;font-size:var(--text-body-size);font-weight:400;line-height:var(--text-body-line-height)}
+.delivery-option__icon{--icon-px:20px;flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--ink)}
+/* Hierarchy by contrast, not weight: title 14/20 ink, description 13/19 #555 (the page's secondary grey, 7.5:1 on white);
+   the green manager link keeps its colour and underline. */
+.delivery-option p{margin:0;color:#555;font-size:var(--text-body-s-size);line-height:19px}
+.delivery-manager{color:var(--green);font-weight:400;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(40,81,65,.35);text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+.delivery-manager:active{text-decoration-color:currentColor}
+.delivery-time{align-self:center;margin:0;text-align:right;white-space:nowrap;font-size:12px;font-weight:500;line-height:1.2}
+/* Experiment «Доставка — аккордеон» (#/product/delivery): the open block is swapped for a collapsed accordion row above
+   «Состояние». -16 px block margins cancel the row's own 16 px padding, so the 48 px section rhythm is unchanged; the
+   expanded content reuses the delivery block's rows (city line → options 24, icon + title → text 8) and ends 16 px above
+   the row's edge, i.e. 48 px above «Состояние». Other variants: the accordion is absent and the open block stays. */
+html[data-availability="sold"] .delivery-accordion{display:none}
+.delivery-accordion{margin:calc(var(--space-4) * -1) 0}
+.delivery-accordion .accordion__body>.delivery-accordion__content{display:flex;flex-direction:column;padding:var(--space-1) 0 var(--space-4)}
+.delivery-accordion .delivery-option__title{color:var(--ink)}
+.text-link{position:relative;align-self:flex-start;border:0;background:transparent;padding:0;color:var(--green);font-size:13px;font-family:Manrope,Arial,sans-serif;font-weight:400;line-height:18px}
+.text-link::after{content:"";position:absolute;inset:-13px -8px}
+/* Condition: same rhythm as delivery — heading → scale 16, track → labels 8, scale → wear note 24; text 13/18 regular,
+   inactive grades #767676 (AA), the current grade in ink. */
+.condition-section{display:flex;flex-direction:column}
+.section-title-row{display:flex;align-items:center;gap:var(--space-2)}
+.section-title-row h2,.recommendation-section>h2{margin:0;font-size:16px;font-weight:400;line-height:23px}
+.section-title-row .info-button{width:18px;height:18px;opacity:.55}
+/* Three equal stages from the Figma scale, with markers centred in each stage. */
+.condition-scale{margin-top:var(--space-4)}
+.condition-scale__line{position:relative;height:7px}
+.condition-scale__line::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;transform:translateY(-50%);background:var(--line)}
+.condition-scale__active{position:absolute;left:33.3333%;top:50%;width:33.3334%;height:1px;transform:translateY(-50%);background:#070707}
+.condition-scale__points{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;justify-items:center;width:100%;height:100%}
+.condition-scale__points i{display:block;width:5px;height:5px;border-radius:50%;background:#c0c0c0}
+.condition-scale__points i.is-active{width:7px;height:7px;background:#070707}
+.condition-scale__labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--space-2);color:#767676;font-size:var(--text-body-s-size);line-height:var(--text-body-s-line-height);text-align:center}
+.condition-scale__labels .is-active{color:var(--ink)}
+.condition-note{display:flex;align-items:flex-start;gap:var(--space-3);margin-top:var(--space-1);padding:var(--space-3) var(--space-4);border-radius:12px;background:#f8f8f8}
+.checkmark{--icon-px:18px;flex:0 0 18px;width:18px;height:18px;color:#303030}
+.condition-note strong{display:block;margin-bottom:2px;font-size:13px;font-weight:400;line-height:19px}
+.condition-note p{margin:0;color:#555;font-size:12px;line-height:18px}
+.wear-note{margin:var(--space-5) 0 0;color:var(--ink);font-size:var(--text-body-s-size);line-height:var(--text-body-s-line-height)}
+.wear-note strong{color:#767676;font-weight:400} /* key muted, value ink — as in .specs */
+.details-section{display:flex;flex-direction:column;margin-top:calc(var(--space-4) * -1)} /* the first accordion row has 16 top padding */
+/* Product information: quiet headings, compact lists, and a restrained reveal. */
+.accordion{border:0}
+.accordion summary{list-style:none;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;font-size:14px;font-weight:400;line-height:20px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.accordion summary::-webkit-details-marker{display:none}
+/* Plus → minus (LV reference): one icon from two approved `minus` strokes. Closed = the two bars cross (a plus, same
+   geometry as the library `plus`); opening turns the horizontal bar half a turn and the vertical bar a quarter turn, so the
+   plus spins into a single line. CSS transitions reverse from wherever they are on a mid-animation tap. Durations and
+   curves match the height animation in app.js (open 400 ms ease-in-out, close 300 ms ease-out). */
+.accordion{--acc-open:300ms cubic-bezier(.2,.3,.25,1);--acc-close:250ms cubic-bezier(.3,.2,.3,1)}
+.accordion-icon{--icon-px:18px;position:relative;display:block;flex:0 0 18px;width:18px;height:18px;color:var(--ink)}
+.accordion-icon__bar{position:absolute;inset:0;transition:transform var(--acc-close)}
+.accordion-icon__bar--v{transform:rotate(90deg)}
+.accordion.is-expanded .accordion-icon__bar{transition:transform var(--acc-open)}
+.accordion.is-expanded .accordion-icon__bar--h,.accordion.is-expanded .accordion-icon__bar--v,.accordion[open]:not(.is-managed) .accordion-icon__bar{transform:rotate(180deg)}
+/* Content: secondary grey, 16 px under the heading (the summary's own padding), 20 px before the next row. */
+.accordion__body{color:#555;font-size:var(--text-body-s-size);line-height:20px}
+.accordion__body>*{padding:0 0 20px}
+.accordion__body p{margin:0}
+@media (prefers-reduced-motion:reduce){.accordion-icon__bar,.accordion.is-expanded .accordion-icon__bar{transition:none}}
+/* Specs: label and value stay adjacent and wrap as one line of text */
+.specs{margin:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.specs dt,.specs dd{display:inline}
+.specs dt{color:#767676}
+.specs dt::after{content:":"}
+.specs dd{margin:0 0 0 4px;overflow-wrap:anywhere}
+/* What fits: devices keep their relative real-world scale (that is the information); status = shape + colour + hidden text */
+.capacity-title{margin:var(--space-5) 0 var(--space-4);font-size:16px;font-weight:400;line-height:23px}
+.capacity-title strong{font-weight:400}
+.capacity-list{width:100%;max-width:320px;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--space-3)}
+/* subgrid keeps circles, names and status marks on shared rows when a name wraps */
+.capacity-item{min-width:0;display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;justify-items:center;align-items:start;text-align:center}
+.capacity-item__image{width:min(80px,22.5vw);aspect-ratio:1;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:#ececec}
+.capacity-item__image img{display:block;width:100%;height:100%;object-fit:contain;filter:brightness(1.05)}
+.capacity-item__name{margin-top:var(--space-2);max-width:100%;font-size:12px;line-height:17px;overflow-wrap:anywhere}
+.capacity-status{margin-top:var(--space-1);display:grid;place-items:center;width:16px;height:16px;color:var(--green)}
+.capacity-status{--icon-px:16px}
+.capacity-item.is-muted .capacity-item__image img{filter:grayscale(1) brightness(1.08);opacity:.3}
+.capacity-item.is-muted .capacity-item__name{color:#8a8a8a}
+
+/* Authenticity: a quiet supporting row, not a banner — neutral grey-1 (#f8f8f8, token color.grey-1), radius 12 like the
+   other informational notes, 12/16 padding, 20 px magnifier-check (Lucide search-check at library weight 1, as the delivery icons),
+   16 px library chevron. Title 14/20 ink, description caption 12/16 #555. */
+.authenticity-card{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:var(--space-3);margin:var(--space-5) 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:12px;background:#f8f8f8;text-decoration:none}
+.authenticity-card__seal{width:20px;height:20px;display:grid;place-items:center}
+.authenticity-card__seal img{display:block;width:20px;height:20px}
+.authenticity-card strong{display:block;font-size:var(--text-body-size);font-weight:400;line-height:var(--text-body-line-height)}
+.authenticity-card small{display:block;margin-top:2px;color:#555;font-size:var(--text-caption-size);line-height:var(--text-caption-line-height)}
+.authenticity-card__arrow{--icon-px:16px;display:grid;place-items:center;color:var(--ink)}
+.recommendation-section{display:flex;flex-direction:column;gap:16px}
+.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}
+.recommendation-card{min-width:0;display:flex;flex-direction:column;gap:6px}
+.recommendation-card__photo{position:relative;aspect-ratio:175/233;overflow:hidden;border-radius:8px;background:#f4f3f1}
+.recommendation-card__photo>img{display:block;width:100%;height:100%;object-fit:cover}
+.favorite-button{position:absolute;top:6px;right:6px;z-index:1;width:28px;min-height:42px;display:flex;flex-direction:column;align-items:center;gap:0;padding:2px;border:0;border-radius:10px;background:rgba(255,255,255,.2);backdrop-filter:blur(2px);font-size:11px;line-height:1.1}
+.favorite-button img{display:block}
+.mini-progress{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:2px 3px;border-radius:10px;background:rgba(0,0,0,.08);backdrop-filter:blur(4px)}
+.mini-progress i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.58)}
+.mini-progress i:first-child{width:11px;border-radius:5px;background:#fff}
+.recommendation-card__copy{display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.2}
+.recommendation-card__copy strong{font-weight:500}
+.recommendation-card__copy span{font-weight:400}
+.recommendation-card__copy b{margin-top:2px;font-size:14px;font-weight:400;line-height:1.2}
+.recommendation-card__copy small{font-size:10px;line-height:1.2;white-space:nowrap}
+.recently-viewed{margin-top:2px}
+.bottom-bar{position:fixed;left:50%;bottom:0;z-index:20;width:100%;max-width:520px;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(8px,2.5vw,12px);padding:12px clamp(12px,4vw,20px) max(36px,env(safe-area-inset-bottom));background:#fff}
+/* Bottom actions are UI Kit Buttons (geometry, type and colours from tokens); the bar only lays them out */
+.bottom-bar__add{flex:1 1 0;min-width:0}
+.bottom-bar__favorite{flex:none}
+/* PDP action corners (2026-11-12, user): CTA + wishlist share a softer continuous corner — design radius 12 (UI Kit button
+   large is 8) through the UI Kit's .ds-corner (superellipse(1.75), border-radius × 1.5287 = 18.3 px); far from a pill at 50 px
+   height. Safari/iOS has no corner-shape and would fall back to a plain circular 12 px, so there only (and only for these two
+   buttons, user-approved fallback) the same superellipse is applied as a 9-slice mask: assets/pdp-action-squircle.svg is the
+   n = 2^1.75 curve drawn on a 20 px corner cell, stretched over 18.35 px corners — no JS, no layout change. */
+.bottom-bar > .ds-corner{--corner-radius:12px}
+@supports not (corner-shape:superellipse(2)){
+  .bottom-bar > .ds-corner{border-radius:0;-webkit-mask-box-image:url("./assets/pdp-action-squircle.svg") 20 / 18.35px stretch;mask-border:url("./assets/pdp-action-squircle.svg") 20 fill / 18.35px stretch}
+}
+.toast{position:fixed;left:50%;bottom:108px;z-index:30;max-width:calc(100vw - 32px);transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:10px 14px;border-radius:10px;background:#111;color:#fff;font-size:13px;line-height:1.3;transition:opacity 180ms ease,transform 180ms ease}
+.toast.is-visible{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Prototype navigation: index (#/ ) and product card (#/product) are two screens of one page. Route is set on <html>
+   before first paint; during a push/pop both screens are visible and navigation.js animates them (iOS-style push). */
+.hub{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#fff;color:var(--ink)}
+.hub__inner{width:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 56px) clamp(16px,4vw,24px) calc(env(safe-area-inset-bottom,0px) + 32px)}
+.hub__title{margin:0 0 var(--space-24);font-size:var(--text-heading-l-size);font-weight:400;line-height:32px}
+.hub__list{margin:0;padding:0;list-style:none;border-top:1px solid #ececec}
+.hub__link{display:flex;align-items:center;justify-content:space-between;gap:var(--space-16);min-height:56px;border-bottom:1px solid #ececec;color:var(--ink);font-size:var(--text-heading-s-size);line-height:var(--text-heading-s-line-height);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.hub__link:active{opacity:.6}
+.hub__chevron{--icon-px:16px;display:grid;place-items:center;color:#767676}
+html[data-route="index"]{overflow:hidden}
+html[data-route="index"] .product-screen{visibility:hidden}
+html[data-route="product"]:not(.is-navigating) .hub{visibility:hidden}
+/* While animating, the product screen is frozen into a viewport-sized layer: its fixed bars stay put and the page
+   scrolls inside .product-page (same sticky gallery / overlap as on the window). */
+html .product-screen.is-frozen{position:fixed;inset:0;z-index:70;overflow:hidden;background:#fff;visibility:visible;box-shadow:-10px 0 28px rgba(7,7,7,.08)}
+html .product-screen.is-frozen .product-page{position:absolute;inset:0;overflow:hidden}
+.hub.is-under{pointer-events:none}
+
+/* Similar products (scenario #/product/similar), 2026-11-06 v3 — back to the reference composition (user): horizontal
+   cards, 3:4 photo flush left + name and price beside it, on a quiet grey card (--quiet #f8f8f8, as the authenticity card) so each product reads as one unit.
+   Fixed card size (160 × 72), native horizontal scroll with proximity snap; the row bleeds to the screen edges so the
+   next card peeks out. */
+html:not([data-sections~="similar"]) .similar{display:none}
+.similar{margin:0 calc(-1 * clamp(16px,4vw,24px)) calc(-1 * var(--space-5))} /* section gap 48 → 24 to the heading */
+.similar__list{display:flex;gap:var(--space-2);margin:0;padding:0 clamp(16px,4vw,24px);list-style:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:clamp(16px,4vw,24px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.similar__list::-webkit-scrollbar{display:none}
+.similar__list:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.similar__item{flex:0 0 160px;display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;column-gap:var(--space-3);height:72px;overflow:hidden;border-radius:12px;background:var(--quiet);scroll-snap-align:start}
+.similar__media{display:block;width:54px;height:72px;background:#f8f7f3}
+.similar__media img{display:block;width:100%;height:100%;object-fit:cover}
+.similar__text{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:var(--space-3)}
+.similar__name{overflow:hidden;color:var(--ink);font-size:var(--text-body-s-size);font-weight:400;line-height:18px;white-space:nowrap;text-overflow:ellipsis}
+.similar__price{color:#555;font-family:Manrope,-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:var(--text-body-s-size);font-weight:400;line-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* «Посмотреть все» end action (2026-11-10 v2, user: the full card looked oversized and empty): a plain text action with a
+   small arrow — no surface, no border; content width. The <li> keeps the cards' 72 px row height so the label sits on the
+   cards' vertical centre, and the whole 72 px × content box (plus 8 px side padding) is the invisible touch target.
+   Press = label dims + arrow nudges 2 px (opacity only under reduced motion). Not a link: no destination in the prototype. */
+.similar__item--all{flex:0 0 auto;display:block;background:none;border-radius:0;overflow:visible}
+.similar__all{display:flex;align-items:center;gap:4px;height:100%;margin:0;padding:0 var(--space-2);border:0;background:none;color:var(--ink);font:inherit;font-size:var(--text-body-s-size);font-weight:400;line-height:18px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity 150ms cubic-bezier(.2,.8,.2,1)}
+.similar__all-icon{flex:none;width:14px;height:14px;color:#555;transform:translate3d(0,.5px,0);transition:transform 200ms cubic-bezier(.2,.8,.2,1)}
+.similar__all:active{opacity:.6}
+.similar__all:active .similar__all-icon{transform:translate3d(2px,.5px,0)}
+.similar__all:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){.similar__all,.similar__all-icon{transition:none}.similar__all:active .similar__all-icon{transform:translate3d(0,.5px,0)}}
+
+/* Contact support (scenario #/product/support, support.js). Floating GlassIconButton 44: fixed to the viewport, centred
+   over the bottom bar's wishlist button column, one 12 gap above the bar (bar = 12 top padding + 50 button + bottom
+   max(36, safe area)), kept inside the 520 page column on wide screens. Above content and the bar, below the top bar,
+   toast and popup layer. */
+html:not([data-sections~="support"]) .support-fab{display:none}
+.support-fab{--fab-inset:calc(clamp(12px,4vw,20px) + 6px);/* (56 wishlist button − 44) / 2: centred on its column */position:fixed;z-index:25;right:max(var(--fab-inset),calc((100vw - 520px) / 2 + var(--fab-inset)));bottom:calc(12px + var(--button-size-large-height) + max(36px,env(safe-area-inset-bottom)) + var(--space-3))}
+/* Popup layer: the Popup System host's layer, fixed over the whole screen (page column on wide screens), device safe areas. */
+.support-popup-layer{position:fixed;inset:0 auto 0 50%;z-index:50;width:min(100%,520px);transform:translateX(-50%);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+.support-popup-layer:empty{pointer-events:none}
+html.is-popup-open,html.is-popup-open body{overflow:hidden}
+/* Contact sheet after the Louis Vuitton «Contact Us» reference (2026-11-09): always the floating island (host
+   presentation "compact"). Sides 16. Header row: a centred text group — title 14/20 regular, 2 below it the schedule
+   12/16 caption grey-7 — geometrically centred on the sheet (a 32 spacer mirrors the visible glass X, 32 at the close
+   inset 16 from top and trailing edge, centred on the group). Header → cards 32. Cards: title only, white, 1 px neutral
+   hairline, radius 8, padding 14, icon box 20 → 12 → label → 12 → chevron 16, all vertically centred, 48 high;
+   12 between cards.
+   Bottom padding lives only on the cards region ([data-popup-scroll] pads its end by --ps-pad-bottom): the host
+   measures before it switches on the split layout, so padding on both would count 32 twice. */
+.support-sheet{--popup-sheet-padding-inline:var(--space-4);padding-bottom:0}
+.support-sheet > * + .ps__body{margin-top:var(--spacing-spacious-group)}
+.support-head{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;column-gap:var(--space-2);min-height:32px;margin:calc(var(--popup-sheet-close-inset) - var(--ps-pad-top)) calc(var(--popup-sheet-close-inset) - var(--popup-sheet-padding-inline)) 0}
+.support-head__text{grid-column:2;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.support-head__schedule{margin:0;color:var(--color-grey-7)}
+.support-head__close{grid-column:3;display:flex;justify-content:flex-end}
+.support-contacts{display:flex;flex-direction:column;gap:var(--space-3);margin:0;padding:0;list-style:none}
+.support-contact{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;column-gap:var(--space-3);width:100%;padding:14px;border:1px solid rgba(17,17,17,.1);--corner-radius:8px;background:#fff;color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color 120ms ease}
+.support-contact:active{background:var(--quiet)}
+.support-contact:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Icons: one 20 × 20 layout box for every icon (same text start in every card); the SVG is a mask over one charcoal
+   colour, a 50/50 mix of the UI Kit tokens color.ink (#111) and color.grey-7 (#6f6f6f) = #404040 — darker than the
+   former #5c5c5c, softer than the near-black labels. Optical size by scale only (proportions untouched), from the
+   measured silhouettes: Max (24 grid, stroke 1.25, bubble fills 82 % of its box) × 0.95; Telegram (16 grid, solid disc,
+   87.5 %) × 0.95; WhatsApp (24 grid, stroke 1 — the thinnest line, 87.5 %) × 1; phone (24 grid, stroke 1.25, 76 % and
+   off-centre) × 1.05, nudged to its optical centre. */
+.support-contact__icon{display:block;justify-self:center;width:20px;height:20px;background:color-mix(in srgb,var(--color-ink) 50%,var(--color-grey-7));-webkit-mask:var(--icon) center / contain no-repeat;mask:var(--icon) center / contain no-repeat}
+.support-contact__icon--max,.support-contact__icon--telegram{transform:scale(.95)}
+.support-contact__icon--phone{transform:translate(.5px,-.4px) scale(1.05)}
+.support-contact__text{display:flex;flex-direction:column;min-width:0}
+.support-contact__label{color:var(--ink)}
+.support-contact__chevron{display:grid;place-items:center;width:16px;height:16px;color:#767676}
+
+/* Cost per wear (scenario #/product/support, cost-per-wear.js), 2026-11-09 v3 — option A: plain underlined text link,
+   no badge, icon or fill, so Yandex Split stays the only branded element under the price. «2 520 ₽ за один выход»
+   12/16 regular #555 (= the Split copy), underline in this page's link style (.city-link / .delivery-manager: 1 px,
+   35 % of the text colour, offset 3). 8 below the Split row (price-block gap), 16 high. Whole row is the target: 44 tall
+   hit area via ::after; pressed = full-colour underline + slight fade. */
+html:not([data-sections~="cost-per-wear"]) .cpw-row,html[data-availability="sold"] .cpw-row{display:none}
+.cpw-row{position:relative;align-self:flex-start;margin:0;padding:0;border:0;background:none;color:#555;font-family:Manrope,-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:var(--text-caption-size);font-weight:400;line-height:var(--text-caption-line-height);text-align:left;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(85,85,85,.35);text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity 120ms ease,text-decoration-color 120ms ease}
+.cpw-row::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%)}
+.cpw-row:active{opacity:.7;text-decoration-color:currentColor}
+.cpw-row:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
+.cpw-row__amount{font-variant-numeric:tabular-nums}
+/* Calculator sheet content: field (UI Kit Field) after the description (24, Popup System), result 24 below the field:
+   «1 выход =» 16/24 regular ink + amount green-7 medium — the sheet's conclusion, no card around it. */
+.ps .cpw-result{margin:var(--spacing-standard-block) 0 0;color:var(--ink)} /* .ps scope: sheet.css resets .ps p margins */
+.cpw-result__amount{color:var(--color-green-7);font-family:Manrope,-apple-system,"Helvetica Neue",Arial,sans-serif;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* Wishlist heart (2026-11-10 refinement, app.js): outline and filled hearts stacked in one slot; state change is a
+   compositor-only cross-fade. Save: filled grows .82 → 1 with a soft settle (240 ms, cubic-bezier(.2,.9,.3,1.25) —
+   a 3 % overshoot, no bounce), outline fades out. Remove: filled fades and shrinks to .9 (160 ms), outline returns.
+   Press: the whole slot dips to .92 (UI Kit button keeps its own pressed fill). Reduced motion: opacity only. */
+.fav-hearts{position:relative;display:grid;place-items:center}
+.fav-hearts > .fav-heart{grid-area:1 / 1;transition:opacity 160ms ease,transform 160ms ease}
+.fav-heart--filled{opacity:0;transform:scale(.9) scale(1.0625)}
+.bottom-bar__favorite.is-saved .fav-heart--outline{opacity:0;transform:scale(.9)}
+.bottom-bar__favorite.is-saved .fav-heart--filled{opacity:1;transform:scale(1.0625);transition:opacity 120ms ease,transform 240ms cubic-bezier(.2,.9,.3,1.25)}
+.bottom-bar__favorite.is-saved .fav-heart--filled{animation:fav-in 240ms cubic-bezier(.2,.9,.3,1.25)}
+@keyframes fav-in{from{transform:scale(.82) scale(1.0625)}to{transform:scale(1.0625)}}
+.bottom-bar__favorite .fav-hearts{transition:transform 120ms ease}
+.bottom-bar__favorite:active .fav-hearts{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){.fav-hearts > .fav-heart,.bottom-bar__favorite .fav-hearts{transition:opacity 120ms ease!important;transform:none!important;animation:none!important}.fav-hearts > .fav-heart--filled{transform:scale(1.0625)!important}}
+/* ── iPhone Duo (2026-12-01): this page inside the unfolded-device frame (duo.html → ?device=duo, duo-client.js).
+   Safe areas come from the duo-template (--duo-safe-*; env() is 0 inside the frame). Same components, content and
+   behaviour as on iPhone — only proportions and placement change.
+   Portrait 626 × 890: see «Portrait v2» below. Landscape 890 × 626: two panes — the photo column is exactly 3:4 at the full height
+   (cover, nothing cropped), fixed on the left with the nav buttons over it; the information scrolls in the right pane
+   (up to the status-bar column, --duo-safe-right) with «В корзину» pinned at its bottom. ── */
+html[data-device="duo"] .product-page{max-width:none}
+html[data-device="duo"] .gallery__topbar{max-width:none;padding-top:calc(var(--duo-safe-top,68px) + 8px)}
+html[data-device="duo"] .bottom-bar{max-width:none;padding-bottom:max(36px,calc(var(--duo-safe-bottom,20px) + 16px))}
+html[data-device="duo"] .hub__inner{padding-top:calc(var(--duo-safe-top,68px) + 32px);padding-bottom:calc(var(--duo-safe-bottom,20px) + 32px)}
+html[data-device="duo"] .hub__device{display:none}
+
+html[data-device="duo"][data-duo-orientation="portrait"]{--duo-margin:40px;--duo-bar-h:98px} /* bar = 12 + 50 + 36 */
+/* Portrait v4 (user, 2026-12-01): one photo at a time, edge to edge, strict 3:4 (626 × 834.7 of 890) — the photograph is
+   the first screen; it scrolls away normally (not pinned, no overlap) and the information follows below it. The pinned
+   «В корзину» bar keeps its white plate only below the photo's lower edge (--photo-edge, app.js), so it never covers the
+   picture, and the pager / counter sit
+   just above the bar instead of under it. */
+html[data-device="duo"][data-duo-orientation="portrait"] .gallery{position:relative;aspect-ratio:3 / 4;height:auto}
+html[data-device="duo"][data-duo-orientation="portrait"] .gallery__pager{bottom:calc(var(--space-3) + 11px + max(0px, 100vw * 4 / 3 - 100vh + var(--duo-bar-h)))}
+html[data-device="duo"][data-duo-orientation="portrait"] .gallery__counter{bottom:calc(var(--space-3) + 2px + max(0px, 100vw * 4 / 3 - 100vh + var(--duo-bar-h)))}
+html[data-device="duo"][data-duo-orientation="portrait"] .bottom-bar{background:linear-gradient(to bottom,transparent var(--photo-edge,0px),#fff var(--photo-edge,0px))}
+/* Portrait v2–v3 (superseded gallery: two-up, replaced by v4 above). Below it the information runs as one column on 40 px side
+   margins (content 546); «В корзину» + wishlist align to the same margins. */
+/* v3 (user): one vertical flow on the same 40 px margins — category/article, name, price + Split, city, fitting, pickup,
+   delivery options, condition and the rest; the page's own 48 px section rhythm separates the groups. */
+html[data-device="duo"][data-duo-orientation="portrait"] .product-content{padding:32px var(--duo-margin) 0}
+html[data-device="duo"][data-duo-orientation="portrait"] .similar{margin-inline:calc(-1 * var(--duo-margin))}
+html[data-device="duo"][data-duo-orientation="portrait"] .similar__list{padding-inline:var(--duo-margin);scroll-padding-inline:var(--duo-margin)}
+html[data-device="duo"][data-duo-orientation="portrait"] .bottom-bar{padding-left:var(--duo-margin);padding-right:var(--duo-margin)}
+html[data-device="duo"][data-duo-orientation="portrait"] .support-fab{right:calc(var(--duo-margin) + 6px)}
+
+html[data-device="duo"][data-duo-orientation="landscape"]{--duo-media:round(down,calc(100vh * 3 / 4),1px)} /* whole pixels: the scroller snaps to integer offsets */
+html[data-device="duo"][data-duo-orientation="landscape"] .product-page{display:grid;grid-template-columns:var(--duo-media) minmax(0,1fr);align-items:start;padding-right:var(--duo-safe-right,70px)}
+/* v4 (user): no fixed photo layer — the photo column is sticky INSIDE the two-column section, so it stays still while the
+   information scrolls and leaves together with it once the information ends; the shelf follows in normal flow. */
+html[data-device="duo"][data-duo-orientation="landscape"] .gallery{position:sticky;top:0;grid-column:1;width:auto;height:100vh;aspect-ratio:auto}
+html[data-device="duo"][data-duo-orientation="landscape"] .product-content{grid-column:2}
+html[data-device="duo"][data-duo-orientation="landscape"] .product-content{padding-top:calc(var(--duo-safe-top,24px) + 72px)} /* editorial air above the information (user, 2026-12-01: +44) */
+html[data-device="duo"][data-duo-orientation="landscape"] .gallery__topbar{left:0;width:var(--duo-media);transform:none;transition:width 360ms cubic-bezier(.2,.8,.2,1),background-color 220ms ease,border-color 220ms ease}
+/* Past the photo column: Back stays top-left, Share + Bag glide to the top-right of the content (left of the status-bar
+   column) — the same bar, only wider (app.js toggles .is-wide). */
+html[data-device="duo"][data-duo-orientation="landscape"] .gallery__topbar.is-wide{width:calc(100vw - var(--duo-safe-right,70px))}
+@media (prefers-reduced-motion:reduce){html[data-device="duo"][data-duo-orientation="landscape"] .gallery__topbar{transition:none}}
+html[data-device="duo"][data-duo-orientation="landscape"] .gallery__topbar-title{display:none}
+html[data-device="duo"][data-duo-orientation="landscape"] .bottom-bar{left:var(--duo-media);right:var(--duo-safe-right,70px);width:auto;transform:none;padding:12px 24px calc(var(--duo-safe-bottom,20px) + 12px)}
+html[data-device="duo"][data-duo-orientation="landscape"] .toast{left:calc(var(--duo-media) + (100vw - var(--duo-media) - var(--duo-safe-right,70px)) / 2);max-width:calc(100vw - var(--duo-media) - var(--duo-safe-right,70px) - 32px)}
+html[data-device="duo"][data-duo-orientation="landscape"] .support-fab{right:calc(var(--duo-safe-right,70px) + 30px)}
+html[data-device="duo"][data-duo-orientation="landscape"] .hub__inner{padding-top:calc(var(--duo-safe-top,24px) + 32px);padding-right:calc(var(--duo-safe-right,70px) + 24px)}
+/* Landscape: the information pane scrolls up to the screen edge; a white band over the top safe area keeps text from
+   running under the rounded corner (the photo pane needs none — it does not scroll vertically). */
+html[data-device="duo"][data-duo-orientation="landscape"]:not(.is-duo-past) .product-page::before{content:"";position:fixed;z-index:15;top:0;left:var(--duo-media);right:var(--duo-safe-right,70px);height:var(--duo-safe-top,24px);background:#fff;pointer-events:none}
+/* Popups (support, cost per wear): the dim/blur backdrop must cover the whole screen, not a centred 520 strip; the
+   card / sheet keeps its own max width and stays centred on the screen. */
+html[data-device="duo"] .support-popup-layer{width:100%}
+html[data-device="duo"] .support-popup-layer .popup--sheet .popup__panel{max-width:504px;margin-inline:auto} /* card keeps its iPhone width */
+html[data-device="duo"] .support-popup-layer .popup--sheet.popup--full .popup__panel{max-width:520px}
+/* «Вы недавно смотрели» (iPhone Duo only, recent-products.js). Cards = the catalogue's product snippet (grid layout,
+   3:4 photo); grid per the snippet spec for Duo (gaps 28 × 12). Heading = the page's shelf heading style
+   («Что поместится…»: 16/23 regular). Portrait: after the last section on the page's 40 px grid.
+   Landscape: a full-width white sheet after the two panes (to the status-bar column); it follows
+   the two-column section in normal flow; the purchase bar stays pinned. */
+.recent{position:relative;z-index:1;background:#fff}
+.recent[hidden]{display:none}
+/* v2 (user): one horizontal row, native horizontal scrolling (proximity snap to card starts), no visible scrollbar;
+   the row bleeds to the screen edges and starts on the page margin; card width ≈ the catalogue's Duo grid card
+   (portrait 164, landscape 172 — the next card peeks so the row reads as scrollable). */
+.recent__grid{--recent-inset:var(--duo-margin,24px);display:flex;gap:12px;margin:0 calc(-1 * var(--recent-inset));padding:0 var(--recent-inset);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--recent-inset);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.recent__grid::-webkit-scrollbar{display:none}
+.recent__grid > .collection-product{flex:0 0 var(--recent-card,164px);scroll-snap-align:start}
+.recent__title{margin:0 0 var(--space-5);color:var(--ink);font-size:16px;font-weight:400;line-height:23px}
+.recent .collection-product{opacity:0;transform:translate3d(0,16px,0);transition:opacity 480ms cubic-bezier(.2,.8,.2,1),transform 560ms cubic-bezier(.2,.8,.2,1)}
+.recent.is-revealed .collection-product{opacity:1;transform:none}
+.recent.is-revealed .collection-product:nth-child(2){transition-delay:50ms}
+.recent.is-revealed .collection-product:nth-child(3){transition-delay:100ms}
+.recent.is-revealed .collection-product:nth-child(4){transition-delay:150ms}
+.recent.is-revealed .collection-product:nth-child(5){transition-delay:200ms}
+.recent.is-revealed .collection-product:nth-child(6){transition-delay:250ms}
+@media (prefers-reduced-motion:reduce){.recent .collection-product{transform:none;transition:opacity 200ms linear;transition-delay:0ms!important}}
+html[data-device="duo"] .product-content{padding-bottom:0}
+html[data-device="duo"][data-duo-orientation="portrait"] .recent{padding:var(--space-7) var(--duo-margin) 136px}
+html[data-device="duo"][data-duo-orientation="landscape"] .product-content{padding-bottom:var(--space-7)}
+html[data-device="duo"][data-duo-orientation="landscape"] .recent{--recent-card:172px;padding:var(--space-7) var(--duo-safe-right,70px) calc(var(--duo-safe-bottom,20px) + 48px) 0}
+html[data-device="duo"][data-duo-orientation="landscape"] .recent__title{margin-left:24px}
+html[data-device="duo"][data-duo-orientation="landscape"] .recent__grid{--recent-inset:24px;margin:0}
+.recent p{margin:0} /* the snippet's caption lines carry their own spacing (catalogue resets paragraph margins) */
+/* Landscape: at the end of the page the shelf fills the screen (no strip of photo left above it); its heading starts
+   at the same height as the information pane's first line. */
+/* v4: «В корзину» + wishlist stay pinned in the right column over the shelf too; the shelf ends above them
+   (bar 94 + 24); it is exactly one screen tall so the page ends when the two-column section has fully left. */
+html[data-device="duo"][data-duo-orientation="landscape"] .recent{min-height:100vh;box-sizing:border-box;padding-top:calc(var(--duo-safe-top,24px) + 72px);padding-bottom:118px} /* one screen tall: the two-column section scrolls away completely, the heading lands where the information started */
