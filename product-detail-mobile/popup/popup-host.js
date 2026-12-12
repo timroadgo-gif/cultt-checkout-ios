@@ -210,15 +210,18 @@ export function createHost({ layer, background, getScale = () => 1 }) {
 
   function attachSwipe(c) {
     const { panel, backdrop, scroll } = c;
-    let startY = 0, dy = 0, lastY = 0, lastT = 0, v = 0, active = false;
+    // 120 Hz (cultt-checkout-ios D-32): release velocity over the last 100 ms of input by time, not from the last
+    // 1–8 ms step; the panel height is read once per drag, never between a style write and the next frame.
+    let startY = 0, dy = 0, panelH = 0, samples = [], active = false;
 
     panel.addEventListener("pointerdown", (e) => {
       if (c.closing || e.button > 0 || e.target.closest("button,a,input,textarea,select")) return;
       if ((e.target.closest?.("[data-popup-scroll]") ?? scroll).scrollTop > 0) return; // list not at its top: let it scroll
       active = true;
-      startY = lastY = e.clientY;
-      lastT = e.timeStamp;
-      dy = v = 0;
+      startY = e.clientY;
+      samples = [{ t: e.timeStamp, y: e.clientY }];
+      dy = 0;
+      panelH = panel.offsetHeight;
       panel.setPointerCapture(e.pointerId);
       panel.classList.add("is-dragging");
     });
@@ -226,16 +229,18 @@ export function createHost({ layer, background, getScale = () => 1 }) {
       if (!active) return;
       const raw = (e.clientY - startY) / getScale();
       dy = raw < 0 ? raw * 0.12 : raw; // slight resistance upward
-      v = (e.clientY - lastY) / Math.max(1, e.timeStamp - lastT) / getScale();
-      lastY = e.clientY;
-      lastT = e.timeStamp;
+      for (const s of e.getCoalescedEvents?.() ?? [e]) samples.push({ t: s.timeStamp, y: s.clientY });
+      while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
       panel.style.transform = `translateY(${dy}px)`;
-      backdrop.style.opacity = String(Math.max(0.2, 1 - Math.max(0, dy) / (panel.offsetHeight * 1.2)));
+      backdrop.style.opacity = String(Math.max(0.2, 1 - Math.max(0, dy) / (panelH * 1.2)));
     });
-    const end = () => {
+    const end = (e) => {
       if (!active) return;
       active = false;
-      const dismissed = dy > Math.min(120, panel.offsetHeight * 0.3) || v > 0.6;
+      // A finger that rested longer than 100 ms before lifting releases at 0.
+      const t = e?.timeStamp ?? performance.now(), last = samples.at(-1), first = samples.find((s) => t - s.t <= 100);
+      const v = first && last.t - first.t >= 4 ? (last.y - first.y) / (last.t - first.t) / getScale() : 0; // px per ms
+      const dismissed = dy > Math.min(120, panelH * 0.3) || v > 0.6;
       const guarded = dismissed && c.dismiss.guard && snapshot(scroll) !== c.initial;
       if (dismissed && !guarded) return close();
       panel.classList.remove("is-dragging"); // snap back; a changed form asks before closing

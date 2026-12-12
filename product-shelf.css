@@ -23,3 +23,16 @@
 .cart-add-chip:focus-visible { outline:none; }
 .cart-add-chip:focus-visible .cart-add-chip__face { outline:2px solid #070707; outline-offset:2px; }
 @media(hover:hover) { .cart-add-chip:not(.is-in-cart):hover .cart-add-chip__face { background:#fff; } }
+
+/* D-33: shelves of secondary discovery use the catalog snippet's corner plaque with «+» (vendor/product-snippet
+   tokens: 24 pt, inset 8, radius 5, white 74 % + blur 8, icon 10 pt, stroke .92). The 44 pt target stays in the
+   corner; the plaque sits 8 pt from the photo's edges, as the catalog's own mark. In the cart: «✓» on the same
+   plaque, ink — readable, not loud. */
+.cart-add-chip--plus { right:-2px; bottom:-2px; }
+.cart-add-chip--plus .cart-add-chip__face { --corner-radius:5px; width:24px; height:24px; background:rgb(255 255 255 / 74%); box-shadow:none; -webkit-backdrop-filter:blur(8px) saturate(140%); backdrop-filter:blur(8px) saturate(140%); }
+:where(.cart-add-chip--plus .cart-add-chip__face) { border-radius:5px; }
+.cart-add-chip--plus.is-in-cart .cart-add-chip__face { background:rgb(7 7 7 / 86%); box-shadow:none; color:#fff; }
+.cart-add-plus__glyph { display:block; width:10px; height:10px; overflow:visible; fill:none; stroke:currentColor; stroke-width:.92; stroke-linecap:round; stroke-linejoin:round; }
+.cart-add-chip--plus.is-in-cart .cart-add-plus__glyph { stroke-width:1.1; }
+@media(hover:hover) { .cart-add-chip--plus:not(.is-in-cart):hover .cart-add-chip__face { background:rgb(255 255 255 / 92%); } }
+.cart-add-chip--plus:focus-visible .cart-add-chip__face { outline-offset:1px; }
