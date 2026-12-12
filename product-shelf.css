@@ -7,12 +7,19 @@
 .product-shelf .shelf-card__name { margin:3px 0 4px; color:#070707; font-size:11px; font-weight:400; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .product-shelf .shelf-card__condition { margin:0; color:#858585; font-size:10px; font-weight:300; line-height:16px; }
 .product-shelf .shelf-card__price { margin:0; color:#070707; font-size:11px; line-height:16px; font-weight:300; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.shelf-card__add { position:absolute; right:0; bottom:0; display:grid; place-items:center; width:44px; height:44px; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:#070707; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-.shelf-card__add > span { display:grid; place-items:center; width:24px; height:24px; border-radius:5px; background:rgb(255 255 255 / 85%); }
-.shelf-card__add svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
-.shelf-card__add:active { opacity:.5; }
-.shelf-card__add:focus-visible { outline:1px solid #070707; outline-offset:-4px; border-radius:6px; }
 .embedded-product-shelf.recent { display:block; padding:32px 16px 128px; margin:0; background:white; min-height:0; }
 @media(min-width:721px) { .product-shelf__grid { gap:32px 16px; } }
-@media(prefers-reduced-motion:reduce) { .shelf-card__add > span { display:grid; place-items:center; width:24px; height:24px; border-radius:5px; background:rgb(255 255 255 / 85%); }
-.shelf-card__add svg { transform:none!important; } }
+
+
+/* Add-to-cart chip on product photos (AddToCartChip.tsx) — shared by the cart shelf, the confirmation sheet, the
+   product page shelf (inside its iframe) and the favourites grid. 44 pt target, 32 pt face in the photo's bottom-right
+   corner (same slot as the catalog's sold mark). White face with a hairline so it reads on light and dark photos;
+   in the cart it turns ink with a check (the cart's own «selected» colour). Decision log D-19/D-20. */
+.cart-add-chip { position:absolute; right:0; bottom:0; z-index:2; display:grid; place-items:center; width:44px; height:44px; margin:0; padding:0; border:0; background:transparent; color:#070707; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.cart-add-chip__face { --corner-radius:8px; position:relative; display:grid; place-items:center; width:32px; height:32px; overflow:hidden; background:rgb(255 255 255 / 94%); box-shadow:0 0 0 .5px rgb(7 7 7 / 10%), 0 1px 3px rgb(7 7 7 / 8%); color:#070707; transition:background-color 200ms cubic-bezier(.2,.8,.2,1), color 200ms cubic-bezier(.2,.8,.2,1), box-shadow 200ms ease; }
+:where(.cart-add-chip__face) { border-radius:8px; } /* iframe without the kit's .ds-corner; the kit wins where loaded */
+.cart-add-chip.is-in-cart .cart-add-chip__face { background:#070707; color:#fff; box-shadow:0 0 0 .5px rgb(7 7 7 / 40%); }
+.cart-add-chip__icon { display:grid; place-items:center; grid-area:1 / 1; }
+.cart-add-chip:focus-visible { outline:none; }
+.cart-add-chip:focus-visible .cart-add-chip__face { outline:2px solid #070707; outline-offset:2px; }
+@media(hover:hover) { .cart-add-chip:not(.is-in-cart):hover .cart-add-chip__face { background:#fff; } }
